@@ -1,0 +1,35 @@
+//
+//  ReadingStatus.swift
+//  MyApp
+//
+//  Created by Benia Morgan-Ware on 10/3/26.
+//
+
+import Foundation
+
+enum ReadingStatus: String, CaseIterable {
+    case wantToRead
+    case reading
+    case finished
+    
+    var menuStatus: String {
+        switch self {
+        case .wantToRead:
+            return "Want to read"
+        case .reading:
+            return "Reading"
+        case .finished:
+            return "Finished"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .wantToRead:
+            return "books.vertical"
+        case .reading:
+            return "book"
+        case .finished:
+            return "book.closed"
+        }
+    }
+}
