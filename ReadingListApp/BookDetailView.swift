@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct BookDetailView: View {
-    @State var book: Book
+    var book: Book
     var body: some View {
         VStack {
             Image(book.coverImage ?? "jameAndTheGiantPeach")
@@ -49,7 +49,7 @@ struct BookDetailView: View {
             .padding()
             
             GroupBox {
-                Text(book.description)
+                Text(book.bookDescription)
                     .multilineTextAlignment(.center)
                     .padding()
             }
@@ -63,5 +63,5 @@ struct BookDetailView: View {
 
 
 #Preview {
-    BookDetailView(book: Book(title: "James and the Giant Peach", author: "Roald Dahl", yearPublished: "2025", description: "An orphaned boy named James escapes his cruel aunts using a magical, oversized flying peach and his new insect friends.", coverImage: "jamesAndTheGiantPeach"))
+    BookDetailView(book: Book(title: "James and the Giant Peach", author: "Roald Dahl", yearPublished: "2025", bookDescription: "An orphaned boy named James escapes his cruel aunts using a magical, oversized flying peach and his new insect friends.", coverImage: "jamesAndTheGiantPeach"))
 }

@@ -6,21 +6,24 @@
 //
 
 import Foundation
+import SwiftData
 
+@Model
 class Book: Identifiable, Equatable {
-    let id = UUID()
+    var id = UUID()
     var title: String
     var author: String
     var yearPublished: String
-    var description: String
+    var bookDescription: String
     var coverImage: String?
     var status: ReadingStatus?
+    var isSaved: Bool = false
     
-    init(title: String, author: String, yearPublished: String, description: String, coverImage: String? = nil, status: ReadingStatus? = nil) {
+    init(title: String, author: String, yearPublished: String, bookDescription: String, coverImage: String? = nil, status: ReadingStatus? = nil) {
         self.title = title
         self.author = author
         self.yearPublished = yearPublished
-        self.description = description
+        self.bookDescription = bookDescription
         self.coverImage = coverImage
         self.status = status
     }

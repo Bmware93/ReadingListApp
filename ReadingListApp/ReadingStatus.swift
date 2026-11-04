@@ -6,8 +6,9 @@
 //
 
 import Foundation
+//import SwiftData
 
-enum ReadingStatus: String, CaseIterable {
+enum ReadingStatus: String, CaseIterable, Codable {
     case wantToRead
     case reading
     case finished

@@ -8,21 +8,40 @@
 import SwiftUI
 
 struct BookListRowView: View {
-    var book: Book
+    var book: OpenLibraryBook
+    var placeholderCover: some View {
+        Image(systemName: "book.closed")
+            .font(.largeTitle)
+            .foregroundStyle(.secondary)
+    }
     var body: some View {
         VStack {
             HStack(alignment: .center ,spacing: 5) {
                 //change fallback image to placeholder
-                Image(book.coverImage ?? "harryPotter")
-                    .resizable()
-                    .scaledToFit()
+                if let coverURL = book.coverURL(size: .medium) {
+                    AsyncImage(url: coverURL) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image
+                                .resizable()
+                                .scaledToFit()
+                        case .failure:
+                            placeholderCover
+                        default:
+                            ProgressView()
+                        }
+                    }
                     .frame(width: 120, height: 120)
+                } else {
+                    placeholderCover
+                        .frame(width: 120, height: 120)
+                }
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(book.title)
                         .font(.title3.bold())
                     
-                    Text("\(book.author) • \(book.yearPublished)")
+                    Text("\(book.authorDisplay) • \(book.yearDisplay)")
                         .font(.callout)
                         .fontWeight(.medium)
                 }
@@ -48,10 +67,20 @@ struct BookListRowView: View {
     }
 }
 
-#Preview("Long Title") {
-    BookListRowView(book: Book(title: "Harry Potter and the Chamber Of Secrets", author: "J.K Rowling", yearPublished: "1998", description: "Harry investigates mysterious whispers and attacks that leave students magically petrified after a warning about the opening of the Chamber of Secrets.", coverImage: "harryPotter"))
+#Preview("With Cover") {
+    BookListRowView(book: OpenLibraryBook(
+        key: "/works/OL468431W",
+        title: "The Great Gatsby",
+        authorNames: ["F. Scott Fitzgerald"],
+        firstPublishYear: 1925,
+        coverID: 10590366))
 }
-#Preview("Short Title") {
-    BookListRowView(book: Book(title: "The Great Gatsby", author: "F. Scott Fitzgerald", yearPublished: "1925", description: "Nick befriends his lavishly wealthy neighbor, Jay Gatsby, who throws extravagant parties in a desperate bid to win back his former love, Daisy Buchanan, now married to the arrogant, old-money Tom Buchanan.", coverImage: "theGreatGasby"))
+#Preview("No Cover") {
+    BookListRowView(book: OpenLibraryBook(
+        key: "/works/OL123W",
+        title: "Harry Potter and the Chamber Of Secrets",
+        authorNames: nil,
+        firstPublishYear: nil,
+        coverID: nil))
 }
 

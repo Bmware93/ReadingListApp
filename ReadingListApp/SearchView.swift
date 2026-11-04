@@ -9,44 +9,86 @@ import SwiftUI
 
 struct SearchView: View {
     @State private var searchText = ""
-    @State var books: [Book] = [
-        Book(title: "Harry Potter and the Chamber Of Secrets", author: "J.K Rowling", yearPublished: "1998", description: "Harry investigates mysterious whispers and attacks that leave students magically petrified after a warning about the opening of the Chamber of Secrets.", coverImage: "harryPotter"),
-        Book(title: "James and the Giant Peach", author: "Roald Dahl", yearPublished: "2025", description: "An orphaned boy named James escapes his cruel aunts using a magical, oversized flying peach and his new insect friends.", coverImage: "jamesAndTheGiantPeach"),
-        Book(title: "River Sing Me Home", author: "Eleanor Shearer", yearPublished: "2023", description: "Protagonist Rachel flees the Providence plantation in Barbados when she learns that freedom is conditional—instead of true liberation, the law forces freed slaves into six more years of unpaid \"apprenticeship\" labor.", coverImage: "riverSingMeHome"),
-        Book(title: "The God of the Woods", author: "Liz Moore", yearPublished: "2024", description: "Early morning, August 1975: a camp counselor discovers an empty bunk. Its occupant, Barbara Van Laar, has gone missing. Barbara isn’t just any thirteen-year-old: she’s the daughter of the family that owns the summer camp and employs most of the region’s residents. And this isn’t the first time a Van Laar child has disappeared. Barbara’s older brother similarly vanished fourteen years ago, never to be found.", coverImage: "theGodOfTheWoods"),
-        Book(title: "The Great Gatsby", author: "F. Scott Fitzgerald", yearPublished: "1925", description: "Nick befriends his lavishly wealthy neighbor, Jay Gatsby, who throws extravagant parties in a desperate bid to win back his former love, Daisy Buchanan, now married to the arrogant, old-money Tom Buchanan.", coverImage: "theGreatGasby"),
-        Book(title: "Yellow Face", author: "R.F. Kuang", yearPublished: "2023", description: "Yellowface is a critically acclaimed, satirical psychological thriller novel written by R.F. Kuang and first published on May 16, 2023. The book explores themes of racism, cultural appropriation, social media cancel culture, and the cutthroat nature of the modern publishing industry.", coverImage: "yellowFace")
-    ]
-    var searchResults: [Book] {
-        if searchText.isEmpty {
-            return books
-        } else {
-            return books.filter{$0.title.contains(searchText)}
-        }
-    }
+    @State private var results: [OpenLibraryBook] = []
+    @State private var isLoading = false
+    @State private var errorMessage: String?
+    
+    private let service = OpenLibraryService()
+
     var body: some View {
         NavigationStack {
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .navigationTitle("Search")
+                .searchable(text: $searchText, prompt: "Search for a book")
+                .task(id: searchText) {
+                    await search()
+                }
+                .navigationDestination(for: OpenLibraryBook.self) { book in
+                    Text(book.title)
+                }
+        }
+    }
+    
+    private func search() async {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        guard !query.isEmpty else {
+            results = []
+            errorMessage = nil
+            isLoading = false
+            return
+        }
+        
+        isLoading = true
+        errorMessage = nil
+        
+        do {
+            try await Task.sleep(for: .milliseconds(400))
+            results = try await service.searchBooks(matching: query)
+            isLoading = false
+        } catch is CancellationError {
+            
+        } catch let error as URLError where error.code == .cancelled {
+            
+        } catch {
+            errorMessage = error.localizedDescription
+            isLoading = false
+        }
+    }
+    @ViewBuilder
+    private var content: some View {
+        if let errorMessage {
+            ContentUnavailableView("Couldn't find books",
+                                   systemImage: "wifi.exclaimationmark",
+                                   description: Text(errorMessage))
+        } else if isLoading && results.isEmpty {
+            ProgressView()
+        } else if searchText.isEmpty {
+            ContentUnavailableView("Find a book",
+                                   systemImage: "magnifyingglass",
+                                   description: Text("Search by title or author"))
+            
+        } else if results.isEmpty {
+            ContentUnavailableView.search(text: searchText)
+        } else {
             ScrollView {
-                VStack {
-                    ForEach(searchResults) { book in
-                        NavigationLink {
-                            BookDetailView(book: book)
-                        } label: {
+                LazyVStack {
+                    ForEach(results) { book in
+                        NavigationLink(value: book) {
                             BookListRowView(book: book)
                         }
                         .foregroundStyle(.primary)
                         
-                        if book != books.last {
+                        if book.id != results.last?.id {
                             Divider()
                         }
-                        
                     }
                 }
             }
-            .navigationTitle("Search")
-            .searchable(text: $searchText, prompt: "Search for a book")
         }
     }
+
 }
 
 #Preview {
