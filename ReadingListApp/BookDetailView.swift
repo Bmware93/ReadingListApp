@@ -57,7 +57,6 @@ struct BookDetailView: View {
           
         }
         .padding()
-
     }
 }
 
