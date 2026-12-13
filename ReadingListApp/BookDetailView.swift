@@ -147,8 +147,7 @@ struct BookDetailView: View {
             ProgressView()
                 .frame(maxWidth: .infinity)
         } else if let bookDescription {
-            Text(bookDescription)
-                .lineSpacing(4)
+            ExpandableText(text: bookDescription)
         } else {
             Text("No description available.")
                 .italic()
