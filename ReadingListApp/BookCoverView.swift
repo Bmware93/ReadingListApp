@@ -40,6 +40,8 @@ struct BookCoverView: View {
         .frame(width: width, height: height)
         .clipShape(.rect(cornerRadius: width * 0.06))
         .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 2)
+        // Covers are decorative. The title and author are already read aloud
+        .accessibilityHidden(true)
     }
 
     private var placeholder: some View {

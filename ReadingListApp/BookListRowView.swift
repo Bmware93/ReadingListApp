@@ -46,6 +46,8 @@ struct BookListRowView: View {
             }
             // Takes up the remaining width so the bookmark sits on the right edge
             .frame(maxWidth: .infinity, alignment: .leading)
+            // Read title, author, year (and status) as one item instead of separately
+            .accessibilityElement(children: .combine)
 
             if let onBookmarkTapped {
                 Button(action: onBookmarkTapped) {
@@ -56,6 +58,7 @@ struct BookListRowView: View {
                 }
                 // Keeps the bookmark tap separate from the row's navigation tap
                 .buttonStyle(.borderless)
+                .sensoryFeedback(.selection, trigger: isSaved)
                 .accessibilityLabel(isSaved ? "Remove from list" : "Add to list")
             }
         }

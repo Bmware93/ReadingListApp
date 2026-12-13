@@ -138,6 +138,7 @@ struct BookDetailView: View {
         .buttonStyle(.bordered)
         .buttonBorderShape(.capsule)
         .controlSize(.large)
+        .sensoryFeedback(.selection, trigger: savedBook?.status)
     }
 
     @ViewBuilder
@@ -160,7 +161,7 @@ struct BookDetailView: View {
     private func loadDescription() async {
         // Use the saved copy if we already have one
         if let savedBook, !savedBook.bookDescription.isEmpty {
-            bookDescription = savedBook.bookDescription
+            bookDescription = OpenLibraryBookDetails.clean(savedBook.bookDescription)
             isLoadingDescription = false
             return
         }
