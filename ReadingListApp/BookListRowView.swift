@@ -9,6 +9,10 @@ import SwiftUI
 
 struct BookListRowView: View {
     var book: OpenLibraryBook
+    var isSaved: Bool = false
+    // When nil, the bookmark button is hidden (e.g. on the reading list)
+    var onBookmarkTapped: (() -> Void)? = nil
+    
     var placeholderCover: some View {
         Image(systemName: "book.closed")
             .font(.largeTitle)
@@ -49,21 +53,22 @@ struct BookListRowView: View {
                 
                 Spacer()
                 
-                Button {
-                    
-                } label: {
-                    Image(systemName: "bookmark")
-                        .font(.title2)
-                        .padding(.bottom, 30)
+                if let onBookmarkTapped {
+                    Button(action: onBookmarkTapped) {
+                        Image(systemName: isSaved ? "bookmark.fill" : "bookmark")
+                            .font(.title2)
+                            .padding(.bottom, 30)
+                    }
+                    .foregroundStyle(.primary)
+                    .accessibilityLabel(isSaved ? "Remove from list" : "Add to list")
                 }
-                .foregroundStyle(.primary)
                 
                 Spacer()
                 
             }
-          
+            
         }
-       
+        
     }
 }
 
