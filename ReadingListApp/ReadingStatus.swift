@@ -6,7 +6,6 @@
 //
 
 import Foundation
-//import SwiftData
 
 enum ReadingStatus: String, CaseIterable, Codable {
     case wantToRead
@@ -33,4 +32,15 @@ enum ReadingStatus: String, CaseIterable, Codable {
             return "book.closed"
         }
     }
+    // Short label for the segmented picker
+        var shortName: String {
+            switch self {
+            case .wantToRead:
+                return "Want"
+            case .reading:
+                return "Reading"
+            case .finished:
+                return "Done"
+            }
+        }
 }

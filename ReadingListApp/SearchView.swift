@@ -60,7 +60,7 @@ struct SearchView: View {
     private var content: some View {
         if let errorMessage {
             ContentUnavailableView("Couldn't find books",
-                                   systemImage: "wifi.exclaimationmark",
+                                   systemImage: "wifi.exclamationmark",
                                    description: Text(errorMessage))
         } else if isLoading && results.isEmpty {
             ProgressView()
