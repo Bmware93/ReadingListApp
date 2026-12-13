@@ -90,20 +90,23 @@ struct SearchView: View {
             ContentUnavailableView.search(text: searchText)
         } else {
             ScrollView {
-                LazyVStack {
+                LazyVStack(spacing: 0) {
                     ForEach(results) { book in
                         NavigationLink(value: book) {
                             BookListRowView(book: book,
                                             isSaved: isSaved(book),
                                             onBookmarkTapped: { toggleBookmark(for: book) })
                         }
-                        .foregroundStyle(.primary)
-
+                        .buttonStyle(.plain)
+                        
                         if book.id != results.last?.id {
+                            // Line up the divider with the text, not the cover (60 cover + 14 spacing)
                             Divider()
+                                .padding(.leading, 74)
                         }
                     }
                 }
+                .padding(.horizontal)
             }
         }
     }
