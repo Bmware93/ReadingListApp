@@ -43,4 +43,16 @@ enum ReadingStatus: String, CaseIterable, Codable {
                 return "Done"
             }
         }
+    
+    // Shown on the reading list when this filter has no books
+        var emptyListMessage: String {
+            switch self {
+            case .wantToRead:
+                return "Nothing on your want-to-read list yet"
+            case .reading:
+                return "You're not reading anything right now"
+            case .finished:
+                return "No finished books yet"
+            }
+        }
 }

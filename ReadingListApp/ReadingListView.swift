@@ -19,6 +19,18 @@ struct ReadingListView: View {
         guard let selectedStatus else { return books }
         return books.filter { $0.status == selectedStatus }
     }
+    @ViewBuilder
+        private var emptyState: some View {
+            if let selectedStatus {
+                ContentUnavailableView(selectedStatus.emptyListMessage,
+                                       systemImage: selectedStatus.icon,
+                                       description: Text("Open a book and change its status to see it here."))
+            } else {
+                ContentUnavailableView("Your list is empty",
+                                       systemImage: "books.vertical",
+                                       description: Text("Books you add from Search will show up here."))
+            }
+        }
 
     var body: some View {
         NavigationStack {
@@ -33,14 +45,14 @@ struct ReadingListView: View {
                 .padding()
 
                 if filteredBooks.isEmpty {
-                    ContentUnavailableView("No books here yet",
-                                           systemImage: "books.vertical",
-                                           description: Text("Books you add from Search will show up here."))
+                    emptyState
                 } else {
                     List {
                         ForEach(filteredBooks) { book in
                             NavigationLink(value: book.asOpenLibraryBook) {
-                                BookListRowView(book: book.asOpenLibraryBook)
+                                // Only show the badge on "All", since the filter already tells you the status
+                                BookListRowView(book: book.asOpenLibraryBook,
+                                                status: selectedStatus == nil ? book.status : nil)
                             }
                         }
                         .onDelete(perform: deleteBooks)

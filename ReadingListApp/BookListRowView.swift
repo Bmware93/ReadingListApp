@@ -22,6 +22,7 @@ struct BookListRowView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(book.title)
                     .font(.headline)
+                    .fontDesign(.serif)
                     .lineLimit(2)
 
                 Text(book.authorDisplay)

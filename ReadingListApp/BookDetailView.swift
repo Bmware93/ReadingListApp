@@ -32,16 +32,25 @@ struct BookDetailView: View {
         ScrollView {
             VStack(spacing: 0) {
                 header
+                    .frame(maxWidth: .infinity)
 
                 VStack(alignment: .leading, spacing: 12) {
                     Text("About this book")
                         .font(.title3.bold())
+                        .fontDesign(.serif)
 
                     descriptionText
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
             }
+        }
+        .background(alignment: .top) {
+            backdrop
+            // Fixed height so it covers the header area, not the whole screen
+                .frame(height: 500)
+            // The ScrollView fills the screen, so this can reach behind the status bar
+                .ignoresSafeArea(edges: .top)
         }
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -58,6 +67,7 @@ struct BookDetailView: View {
 
             Text(book.title)
                 .font(.title2.bold())
+                .fontDesign(.serif)
                 .multilineTextAlignment(.center)
 
             Text("\(book.authorDisplay) • \(book.yearDisplay)")
@@ -69,9 +79,6 @@ struct BookDetailView: View {
         }
         .padding(.horizontal)
         .frame(maxWidth: .infinity)
-        .background {
-            backdrop
-        }
     }
 
     // Blurred, faded copy of the cover that sits behind the header
