@@ -30,31 +30,18 @@ struct BookDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack {
-                cover
-                    .frame(width: 250, height: 250)
+            VStack(spacing: 0) {
+                header
 
-                Text(book.title)
-                    .font(.title)
-                    .fontWeight(.semibold)
-                    .multilineTextAlignment(.center)
-                    .padding(.top)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("About this book")
+                        .font(.title3.bold())
 
-                Text("\(book.authorDisplay) • \(book.yearDisplay)")
-                    .font(.callout)
-                    .padding(.bottom)
-
-                statusMenu
-
-                GroupBox {
                     descriptionText
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding()
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
             }
-            .padding()
         }
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -64,30 +51,55 @@ struct BookDetailView: View {
 
     // MARK: - Subviews
 
-    @ViewBuilder
-    private var cover: some View {
-        if let coverURL = book.coverURL(size: .large) {
-            AsyncImage(url: coverURL) { phase in
-                switch phase {
-                case .success(let image):
-                    image
-                        .resizable()
-                        .scaledToFit()
-                case .failure:
-                    placeholderCover
-                default:
-                    ProgressView()
-                }
-            }
-        } else {
-            placeholderCover
+    private var header: some View {
+        VStack(spacing: 12) {
+            BookCoverView(url: book.coverURL(size: .large), width: 180)
+                .padding(.top, 24)
+
+            Text(book.title)
+                .font(.title2.bold())
+                .multilineTextAlignment(.center)
+
+            Text("\(book.authorDisplay) • \(book.yearDisplay)")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            statusMenu
+                .padding(.vertical, 8)
+        }
+        .padding(.horizontal)
+        .frame(maxWidth: .infinity)
+        .background {
+            backdrop
         }
     }
 
-    private var placeholderCover: some View {
-        Image(systemName: "book.closed")
-            .font(.system(size: 80))
-            .foregroundStyle(.secondary)
+    // Blurred, faded copy of the cover that sits behind the header
+    @ViewBuilder
+    private var backdrop: some View {
+        if let url = book.coverURL(size: .medium) {
+            // Color.clear sizes itself exactly to the header, so the
+            // oversized blurred image gets clipped to the header's bounds
+            Color.clear
+                .overlay {
+                    AsyncImage(url: url) { image in
+                        image
+                            .resizable()
+                            .scaledToFill()
+                            .blur(radius: 40)
+                            .opacity(0.5)
+                    } placeholder: {
+                        Color.clear
+                    }
+                }
+                .overlay {
+                    // Fades the backdrop into the page background
+                    LinearGradient(colors: [.clear, Color(.systemBackground)],
+                                   startPoint: .center,
+                                   endPoint: .bottom)
+                }
+                .clipped()
+        }
     }
 
     private var statusMenu: some View {
@@ -109,22 +121,30 @@ struct BookDetailView: View {
                 if let status = savedBook?.status {
                     Label(status.menuStatus, systemImage: status.icon)
                     Image(systemName: "chevron.down")
+                        .font(.caption.weight(.semibold))
                 } else {
                     Label("Add to list", systemImage: "plus")
                 }
             }
+            .padding(.horizontal, 8)
         }
         .buttonStyle(.bordered)
-        .buttonBorderShape(.roundedRectangle)
-        .padding()
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
     }
 
     @ViewBuilder
     private var descriptionText: some View {
         if isLoadingDescription {
             ProgressView()
+                .frame(maxWidth: .infinity)
+        } else if let bookDescription {
+            Text(bookDescription)
+                .lineSpacing(4)
         } else {
-            Text(bookDescription ?? "No description available.")
+            Text("No description available.")
+                .italic()
+                .foregroundStyle(.secondary)
         }
     }
 
