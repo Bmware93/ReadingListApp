@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import Playgrounds
 
 struct ContentView: View {
@@ -16,6 +17,7 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+        .modelContainer(for: Book.self, inMemory: true)
 }
 
 #Playground {
