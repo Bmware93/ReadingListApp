@@ -65,7 +65,6 @@ struct ReadingListView: View {
                             }
                         }
                         .onDelete(perform: deleteBooks)
-                        .onDelete(perform: deleteBooks)
                     }
                     .listStyle(.plain)
                 }

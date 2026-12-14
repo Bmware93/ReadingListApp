@@ -63,9 +63,14 @@ struct ExpandableText: View {
     }
 }
 
-#Preview {
+#Preview("Long Description") {
     VStack(alignment: .leading, spacing: 40) {
         ExpandableText(text: String(repeating: "This is a long book description that goes on and on. ", count: 20))
+    }
+    .padding()
+}
+#Preview("Short Description") {
+    VStack(alignment: .leading, spacing: 40) {
         ExpandableText(text: "A short description.")
     }
     .padding()
